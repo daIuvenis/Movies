@@ -9,9 +9,24 @@ import SwiftUI
 
 @main
 struct MoviesApp: App {
+    @State private var isLaunchScreenShowing = true
+    
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ZStack {
+                if isLaunchScreenShowing {
+                    LaunchScreenView()
+                        .transition(.opacity)
+                } else {
+                    ContentView()
+                }
+            }.onAppear {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                    withAnimation {
+                        isLaunchScreenShowing = false
+                    }
+                }
+            }
         }
     }
 }

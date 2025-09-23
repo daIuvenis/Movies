@@ -43,11 +43,11 @@ final class PersonViewModel: ObservableObject {
     }
     
     private func loadPerson(id: Int) async -> PersonResponse? {
-        return try? await connector.fetchPersonDetails(apiKey: Constant.apiKey, id: id)
+        return try? await connector.fetchPersonDetails(apiKey: Constant.API.apiKey, id: id)
     }
     
     private func fetchCredits() async {
-        guard let response = try? await connector.fetchPersonCasts(apiKey: Constant.apiKey, id: id) else {
+        guard let response = try? await connector.fetchPersonCasts(apiKey: Constant.API.apiKey, id: id) else {
             return
         }
         

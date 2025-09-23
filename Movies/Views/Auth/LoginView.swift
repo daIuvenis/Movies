@@ -13,15 +13,22 @@ struct LoginView: View {
     @State private var userName = ""
     @State private var password = ""
     
+    private enum PaddingConstant {
+        static let verticalSpacing: CGFloat = 24
+        static let verticalMediumPadding: CGFloat = 12
+        static let loginButtonTopPadding: CGFloat = 24
+        static let horizontalSpacing: CGFloat = 16
+    }
+    
     var body: some View {
         ZStack {
             backgroundScene
             
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: PaddingConstant.verticalSpacing) {
                 header
                 credentialsView
                 loginButton
-                    .padding(.top, 24)
+                    .padding(.top, PaddingConstant.loginButtonTopPadding)
                 
                 Spacer()
                 
@@ -31,7 +38,7 @@ struct LoginView: View {
                     Spacer()
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, PaddingConstant.horizontalSpacing)
             .padding(.top, 150)
             .padding(.bottom, 70)
             
@@ -40,8 +47,6 @@ struct LoginView: View {
         }
     }
     
-    //TODO: builders
-    @ViewBuilder
     private var backgroundScene: some View {
         ZStack {
             BackgroundImage()
@@ -51,9 +56,8 @@ struct LoginView: View {
         
     }
     
-    @ViewBuilder
     private var header: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: PaddingConstant.verticalMediumPadding) {
             Text("Welcome.")
                 .font(.custom("OpenSans-ExtraBold", size: 42))
                 .foregroundStyle(.white)
@@ -64,9 +68,8 @@ struct LoginView: View {
         }
     }
     
-    @ViewBuilder
     private var credentialsView: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: PaddingConstant.verticalMediumPadding) {
             textField(with: "User Name", text: $userName)
             secureField(with: "Password", text: $password)
 
@@ -74,7 +77,6 @@ struct LoginView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     
-    @ViewBuilder
     private var loginButton: some View {
         Button(action: {
             Task {
@@ -118,7 +120,7 @@ struct LoginView: View {
     @ViewBuilder
     private var errorView: some View {
         if let error = authManager.errorMessage {
-            VStack(spacing: 12) {
+            VStack(spacing: PaddingConstant.verticalMediumPadding) {
                 Image(systemName: "exclamationmark.triangle.fill")
                     .font(.system(size: 40))
                     .foregroundColor(.orange)
@@ -203,16 +205,6 @@ private struct CustomTextFieldModifier: ViewModifier {
                     .stroke(Color.white, lineWidth: 1)
             )
             .textFieldStyle(PlainTextFieldStyle())
-    }
-}
-
-struct BackgroundImage: View {
-    var body: some View {
-        Image(.background)
-            .resizable()
-            .scaledToFill()
-            .frame(width: UIScreen.main.bounds.width, height: UIScreen.main.bounds.height + 30)
-            .edgesIgnoringSafeArea(.all)
     }
 }
 

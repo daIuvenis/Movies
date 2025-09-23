@@ -21,16 +21,7 @@ final class SearchViewModel: ObservableObject {
     private let connector = TheMovieDBConnector()
     
     init() {
-        $searchQuery
-            .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
-            .removeDuplicates()
-            .filter { !$0.isEmpty }
-            .sink { [weak self] query in
-                Task {
-                    await self?.performSearch(query: query)
-                }
-            }
-            .store(in: &cancellables)
+        setupSearchQueryObserver()
     }
     
     func performSearch(query: String) async {
@@ -39,7 +30,7 @@ final class SearchViewModel: ObservableObject {
         clearResults()
         
         do {
-            let response = try await connector.fetchSearchResults(apiKey: Constant.apiKey, query: query)
+            let response = try await connector.fetchSearchResults(apiKey: Constant.API.apiKey, query: query)
             
             self.movies = response.results.filter { $0.displayMediaType == "movie" }
             self.tvShows = response.results.filter { $0.displayMediaType == "tv" }
@@ -50,6 +41,22 @@ final class SearchViewModel: ObservableObject {
         }
         
         isLoading = false
+    }
+    
+    private func setupSearchQueryObserver() {
+        $searchQuery
+            .debounce(for: .milliseconds(500), scheduler: RunLoop.main)
+            .removeDuplicates()
+            .sink { [weak self] query in
+                Task {
+                    if query.isEmpty {
+                        self?.clearResults()
+                    } else {
+                        await self?.performSearch(query: query)
+                    }
+                }
+            }
+            .store(in: &cancellables)
     }
     
     private func clearResults() {

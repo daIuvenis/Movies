@@ -58,7 +58,7 @@ class TheMovieDBConnector {
         
         var request = URLRequest(url: url)
         
-        request.setValue("Bearer \(Constant.bearerToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(Constant.API.bearerToken)", forHTTPHeaderField: "Authorization")
         
         let (data, _) = try await URLSession.shared.data(for: request)
         let response = try JSONDecoder().decode(GuestSessionResponse.self, from: data)

@@ -21,20 +21,18 @@ class AuthenticationManager: ObservableObject {
     init() { }
     
     func login(userName: String, password: String) async {
-        await MainActor.run {
-            guard !userName.isEmpty, !password.isEmpty else {
-                errorMessage = "Please fill all fields with valid data"
-                return
-            }
-            isLoading = true
-            errorMessage = nil
+        guard !userName.isEmpty, !password.isEmpty else {
+            errorMessage = Constant.LoginPage.errorFillAllFields
+            return
         }
+        isLoading = true
+        errorMessage = nil
         
         do {
-            let requestToken = try await connector.getRequestToken(apiKey: Constant.apiKey)
+            let requestToken = try await connector.getRequestToken(apiKey: Constant.API.apiKey)
             
             let isValid = try await connector.isValidCredentials(
-                apiKey: Constant.apiKey,
+                apiKey: Constant.API.apiKey,
                 username: userName,
                 password: password,
                 requestToken: requestToken
@@ -47,48 +45,38 @@ class AuthenticationManager: ObservableObject {
             }
             
             let sessionId = try await connector.createSession(
-                apiKey: Constant.apiKey,
+                apiKey: Constant.API.apiKey,
                 requestToken: requestToken
             )
             
             KeychainManager.delete(key: guestKeychainKey)
             try await saveSession(sessionId, for: keychainKey)
             
-            await MainActor.run {
-                isLoading = false
-                isAuthenticated = true
-                errorMessage = nil
-            }
+            isLoading = false
+            isAuthenticated = true
+            errorMessage = nil
             
         } catch {
-            await MainActor.run {
-                errorMessage = error.localizedDescription
-                isLoading = false
-            }
+            errorMessage = error.localizedDescription
+            isLoading = false
         }
     }
     
     func loginAsGuest() async {
-        await MainActor.run {
-            isLoading = true
-            errorMessage = nil
-        }
+        isLoading = true
+        errorMessage = nil
         
         do {
             let guestSession = try await connector.createGuestSession()
             KeychainManager.delete(key: keychainKey)
             try await saveGuestSession(guestSession.guestSessionId, expiresAt: guestSession.expiresAt)
             
-            await MainActor.run {
-                isLoading = false
-                isAuthenticated = true
-                errorMessage = nil
-            }
+            isLoading = false
+            isAuthenticated = true
+            errorMessage = nil
         } catch {
-            await MainActor.run {
-                errorMessage = error.localizedDescription
-                isLoading = false
-            }
+            errorMessage = error.localizedDescription
+            isLoading = false
         }
     }
     
@@ -155,7 +143,7 @@ class AuthenticationManager: ObservableObject {
             
             do {
                 let isValid = try await connector.validateSession(
-                    apiKey: Constant.apiKey,
+                    apiKey: Constant.API.apiKey,
                     sessionId: sessionId
                 )
                 

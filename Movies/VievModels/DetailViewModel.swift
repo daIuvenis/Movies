@@ -69,10 +69,10 @@ class DetailViewModel: ObservableObject {
             }
             
             if mediaType == "movie" {
-                self.movieEpisodDetail = try await connector.fetchMovieEpisodDetail(apiKey: Constant.apiKey, id: item.id)
+                self.movieEpisodDetail = try await connector.fetchMovieEpisodDetail(apiKey: Constant.API.apiKey, id: item.id)
                 self.categories = movieEpisodDetail?.genres.map { $0.name }
             } else if mediaType == "tv" {
-                self.tvEpisodDetail = try await connector.fetchTVEpisodDetail(apiKey: Constant.apiKey, id: item.id)
+                self.tvEpisodDetail = try await connector.fetchTVEpisodDetail(apiKey: Constant.API.apiKey, id: item.id)
                 self.categories = tvEpisodDetail?.genres.map { $0.name }
             } else {
                 print("Unknown media type: \(mediaType)")
@@ -118,7 +118,7 @@ class DetailViewModel: ObservableObject {
             return nil
         }
         
-        let response = try? await connector.fetchVideoDetails(apiKey: Constant.apiKey, id: item.id, mediaType: mediaType)
+        let response = try? await connector.fetchVideoDetails(apiKey: Constant.API.apiKey, id: item.id, mediaType: mediaType)
         return response?.results
     }
     
@@ -127,7 +127,7 @@ class DetailViewModel: ObservableObject {
             return nil
         }
         
-        return try? await connector.fetchImages(apiKey: Constant.apiKey, id: item.id, mediaType: mediaType)
+        return try? await connector.fetchImages(apiKey: Constant.API.apiKey, id: item.id, mediaType: mediaType)
     }
     
     private func fetchContentRating() async -> String? {
@@ -137,11 +137,11 @@ class DetailViewModel: ObservableObject {
         
         do {
             if mediaType == "tv" {
-                let response = try await connector.fetchTVContentRatings(apiKey: Constant.apiKey, id: item.id)
+                let response = try await connector.fetchTVContentRatings(apiKey: Constant.API.apiKey, id: item.id)
                 return response.results.first(where: { $0.countryCode == "US" })?.rating
                 
             } else if mediaType == "movie" {
-                let response = try await connector.fetchMovieReleaseDates(apiKey: Constant.apiKey, id: item.id)
+                let response = try await connector.fetchMovieReleaseDates(apiKey: Constant.API.apiKey, id: item.id)
                 
                 if let usResult = response.results.first(where: { $0.countryCode == "US" }) {
                     if let usRating = usResult.releaseDates.first(where: { ($0.certification ?? "").isEmpty == false }) {
@@ -167,7 +167,7 @@ class DetailViewModel: ObservableObject {
         }
         
         let response = try? await connector.fetchCredits(
-            apiKey: Constant.apiKey,
+            apiKey: Constant.API.apiKey,
             id: item.id,
             mediaType: mediaType
         )
@@ -185,7 +185,7 @@ class DetailViewModel: ObservableObject {
         }
         
         return try? await connector.fetchReviews(
-            apiKey: Constant.apiKey,
+            apiKey: Constant.API.apiKey,
             id: item.id,
             mediaType: mediaType
         )
@@ -197,7 +197,7 @@ class DetailViewModel: ObservableObject {
         }
         
         let response = try? await connector.fetchRecommendations(
-            apiKey: Constant.apiKey,
+            apiKey: Constant.API.apiKey,
             id: item.id,
             mediaType: mediaType
         )

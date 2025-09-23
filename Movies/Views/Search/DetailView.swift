@@ -178,7 +178,7 @@ struct DetailView: View {
     @ViewBuilder
     private var castsSection: some View {
         
-        SectionHeader(title: "Series Cast")
+        SectionTitle(title: "Series Cast")
         
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: 15) {
@@ -192,7 +192,7 @@ struct DetailView: View {
     
     @ViewBuilder
     private var currentSeasonSection: some View {
-        SectionHeader(title: "Current Season")
+        SectionTitle(title: "Current Season")
         
         if let seasons = viewModel.tvEpisodDetail?.seasons {
             VStack() {
@@ -208,7 +208,7 @@ struct DetailView: View {
     private var socialSection: some View {
         VStack {
             ZStack {
-                SectionHeader(title: "Social")
+                SectionTitle(title: "Social")
                 
                 UnderlinedTabView(
                     selectedTab: $viewModel.selectedDiscussionTab,
@@ -487,7 +487,7 @@ private struct MediaTabView: View {
     }
 }
 
-private struct SectionHeader: View {
+private struct SectionTitle: View {
     let title: String
 
     init(title: String) {

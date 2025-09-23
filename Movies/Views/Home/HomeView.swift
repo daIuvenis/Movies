@@ -14,7 +14,7 @@ struct HomeView: View {
     
     var body: some View {
         ZStack {
-            backgroundScene
+            backgroundView
             backgroundGradient
             ScrollView(.vertical, showsIndicators: false) {
                 
@@ -23,11 +23,9 @@ struct HomeView: View {
                     freeToWatchSection
                     trailersSection
                     trendingSection
-                    
-                    Spacer()
-                        .frame(height: 70)
                 }
                 .padding(.top, 115)
+                .padding(.bottom, 90)
             }
         }
         .ignoresSafeArea()
@@ -37,7 +35,7 @@ struct HomeView: View {
     }
     
     @ViewBuilder
-    private var backgroundScene: some View {
+    private var backgroundView: some View {
         BackgroundImage()
             .offset(x: -50, y: -150)
             .opacity(0.5)
@@ -142,43 +140,6 @@ struct HomeView: View {
 }
 
 //TODO: private structs
-private struct TrailerSectionView<Content: View>: View {
-    let trailers: [Video]
-    let title: String
-    @ViewBuilder let content: Content
-    
-    init(
-        trailers: [Video],
-        title: String,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.trailers = trailers
-        self.title = title
-        self.content = content()
-    }
-    
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            SectionHeader(title: title)
-            
-            content
-            
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 12) {
-                    ForEach(trailers) { trailer in
-                        if let url = trailer.youtubeURL {
-                            Link(destination: url) {
-                                TrailerItemView(trailer: trailer)
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal)
-            }
-        }
-    }
-}
-    
 private struct HorizontalSectionView<Content: View, Destination: View>: View {
     let title: String
     let items: [ListItem]
@@ -201,40 +162,6 @@ private struct HorizontalSectionView<Content: View, Destination: View>: View {
                 .padding(.horizontal)
             }
         }
-    }
-}
-
-private struct SectionHeader<Destination: View>: View {
-    let title: String
-    let destination: (() -> Destination)?
-    
-    init(title: String) where Destination == EmptyView {
-        self.title = title
-        self.destination = nil
-    }
-    
-    init(title: String, @ViewBuilder destination: @escaping () -> Destination) {
-        self.title = title
-        self.destination = destination
-    }
-    
-    var body: some View {
-        HStack {
-            Text(title)
-                .font(.custom("OpenSans-SemiBold", size: 18))
-                .foregroundStyle(.black)
-            
-            Spacer()
-            
-            if let destination = destination {
-                NavigationLink(destination: destination) {
-                    Text("See All")
-                        .font(.custom("OpenSans-SemiBold", size: 14))
-                        .foregroundStyle(.brihtCerulean)
-                }
-            }
-        }
-        .padding([.horizontal, .top])
     }
 }
 

@@ -13,11 +13,12 @@ class DiscoverViewModel: ObservableObject {
     @Published var isLoading = false
     @Published var errorMessage: String?
     
+    let sectionType: SectionType
+    
     private var currentPage = 1
     private var totalPages = 1
     private var canLoadMorePages = true
     
-    let sectionType: SectionType
     private let connector = TheMovieDBConnector()
     
     init(sectionType: SectionType) {
@@ -35,21 +36,21 @@ class DiscoverViewModel: ObservableObject {
                 
             case .popular(let type):
                 response = try await connector.fetchPopularByType(
-                    apiKey: Constant.apiKey,
+                    apiKey: Constant.API.apiKey,
                     page: currentPage,
                     type: type
                 )
                 
             case .freeToWatch(let type):
                 response = try await connector.fetchFreeToWatchMoviesByType(
-                    apiKey: Constant.apiKey,
+                    apiKey: Constant.API.apiKey,
                     page: currentPage,
                     type: type
                 )
                 
             case .trending(let type):
                 response = try await connector.fetchTrending(
-                    apiKey: Constant.apiKey,
+                    apiKey: Constant.API.apiKey,
                     timeWindow: type
                 )
             }

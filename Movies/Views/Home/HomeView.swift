@@ -14,7 +14,7 @@ struct HomeView: View {
     
     var body: some View {
         ZStack {
-            backgroundView
+            backgroundImage
             backgroundGradient
             ScrollView(.vertical, showsIndicators: false) {
                 
@@ -35,7 +35,7 @@ struct HomeView: View {
     }
     
     @ViewBuilder
-    private var backgroundView: some View {
+    private var backgroundImage: some View {
         BackgroundImage()
             .offset(x: -50, y: -150)
             .opacity(0.5)

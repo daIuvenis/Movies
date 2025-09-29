@@ -7,6 +7,12 @@
 
 import SwiftUI
 
+private enum PaddingConstant {
+    static let defaultVerticalSpacing: CGFloat = 16
+    static let minVerticalSpacing: CGFloat = 4
+    static let defaultHorizontalSpacing: CGFloat = 16
+}
+
 struct DiscoverView: View {
     @StateObject private var viewModel: DiscoverViewModel
     
@@ -27,7 +33,7 @@ struct DiscoverView: View {
     
     @ViewBuilder
     private var contentList: some View {
-        LazyVStack(alignment: .leading, spacing: 16) {
+        LazyVStack(alignment: .leading, spacing: PaddingConstant.defaultVerticalSpacing) {
             Text(viewModel.sectionType.title)
                 .font(.custom("OpenSans-SemiBold", size: 18))
                 .foregroundStyle(.prussianBlue)
@@ -58,7 +64,7 @@ private struct SeeAllRowItemView: View {
     let item: ListItem
     
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: PaddingConstant.defaultHorizontalSpacing) {
             
             imageSection
             titleSection
@@ -85,7 +91,7 @@ private struct SeeAllRowItemView: View {
     
     @ViewBuilder
     private var titleSection: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: PaddingConstant.minVerticalSpacing) {
             Text(item.displayName)
                 .font(.custom("OpenSans-SemiBold", size: 14))
                 .foregroundStyle(.prussianBlue)

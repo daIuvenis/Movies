@@ -23,8 +23,24 @@ struct CustomSearchBar: UIViewRepresentable {
             text = searchText
         }
         
+        func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
+            searchBar.showsCancelButton = true
+            
+            if let cancelButton = searchBar.value(forKey: "cancelButton") as? UIButton {
+                cancelButton.isEnabled = true
+            }
+        }
+        
         func searchBarSearchButtonClicked(_ searchBar: UISearchBar) {
             searchBar.resignFirstResponder()
+            searchBar.showsCancelButton = false
+        }
+        
+        func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
+            searchBar.text = ""
+            self.text = ""
+            searchBar.resignFirstResponder()
+            searchBar.showsCancelButton = false
         }
     }
     

@@ -80,10 +80,10 @@ class HomeViewModel: ObservableObject {
             async let onTVTask = loadContent(for: .onTV)
             async let forRentTask = loadContent(for: .forRent)
             async let inTheatersTask = loadContent(for: .inTheaters)
-            async let freeMoviesTask = connector.fetchFreeToWatchMoviesByType(apiKey: Constant.API.apiKey, page: 1, type: .movies)
-            async let freeTVShowsTask = connector.fetchFreeToWatchMoviesByType(apiKey: Constant.API.apiKey, page: 1, type: .tvShows)
-            async let trendingTodayTask = connector.fetchTrending(apiKey: Constant.API.apiKey, timeWindow: .today)
-            async let trendingThisWeekTask = connector.fetchTrending(apiKey: Constant.API.apiKey, timeWindow: .thisWeek)
+            async let freeMoviesTask = connector.fetchFreeToWatchMoviesByType(apiKey: CredentialConstant.apiKey, page: 1, type: .movies)
+            async let freeTVShowsTask = connector.fetchFreeToWatchMoviesByType(apiKey: CredentialConstant.apiKey, page: 1, type: .tvShows)
+            async let trendingTodayTask = connector.fetchTrending(apiKey: CredentialConstant.apiKey, timeWindow: .today)
+            async let trendingThisWeekTask = connector.fetchTrending(apiKey: CredentialConstant.apiKey, timeWindow: .thisWeek)
             
             let (
                 popularData, onTVData, forRentData, inTheatersData,
@@ -118,7 +118,7 @@ class HomeViewModel: ObservableObject {
     
     private func loadContent(for type: PopularContentType) async throws -> [ListItem] {
         let response = try await connector.fetchPopularByType(
-            apiKey: Constant.API.apiKey,
+            apiKey: CredentialConstant.apiKey,
             page: 1,
             type: type
         )
@@ -136,7 +136,7 @@ class HomeViewModel: ObservableObject {
                     group.addTask {
                         do {
                             let videos = try await self.connector.fetchVideoDetails(
-                                apiKey: Constant.API.apiKey,
+                                apiKey: CredentialConstant.apiKey,
                                 id: movie.id,
                                 mediaType: movie.displayMediaType ?? "tv"
                             )

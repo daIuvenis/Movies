@@ -7,9 +7,13 @@
 
 import Foundation
 
+fileprivate enum ApiConstant {
+    static let baseURL = "https://api.themoviedb.org/3"
+}
+
 class TheMovieDBConnector {
     func getRequestToken(apiKey: String) async throws -> String {
-        let url = URL(string: "https://api.themoviedb.org/3/authentication/token/new?api_key=\(apiKey)")!
+        let url = URL(string: "\(ApiConstant.baseURL)/authentication/token/new?api_key=\(apiKey)")!
         
         let (data, _) = try await URLSession.shared.data(from: url)
         let response = try JSONDecoder().decode(TokenResponse.self, from: data)
@@ -18,7 +22,7 @@ class TheMovieDBConnector {
     }
     
     func isValidCredentials(apiKey: String, username: String, password: String, requestToken: String) async throws -> Bool {
-        let url = URL(string: "https://api.themoviedb.org/3/authentication/token/validate_with_login?api_key=\(apiKey)")!
+        let url = URL(string: "\(ApiConstant.baseURL)/authentication/token/validate_with_login?api_key=\(apiKey)")!
         
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -39,7 +43,7 @@ class TheMovieDBConnector {
     }
     
     func createSession(apiKey: String, requestToken: String) async throws -> String {
-        let url = URL(string: "https://api.themoviedb.org/3/authentication/session/new?api_key=\(apiKey)")!
+        let url = URL(string: "\(ApiConstant.baseURL)/authentication/session/new?api_key=\(apiKey)")!
         
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -54,11 +58,11 @@ class TheMovieDBConnector {
     }
     
     func createGuestSession() async throws -> GuestSessionResponse {
-        let url = URL(string: "https://api.themoviedb.org/3/authentication/guest_session/new")!
+        let url = URL(string: "\(ApiConstant.baseURL)/authentication/guest_session/new")!
         
         var request = URLRequest(url: url)
         
-        request.setValue("Bearer \(Constant.API.bearerToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("Bearer \(CredentialConstant.bearerToken)", forHTTPHeaderField: "Authorization")
         
         let (data, _) = try await URLSession.shared.data(for: request)
         let response = try JSONDecoder().decode(GuestSessionResponse.self, from: data)
@@ -71,16 +75,16 @@ class TheMovieDBConnector {
         
         switch type {
         case .streaming, .forRent:
-            urlString = "https://api.themoviedb.org/3/discover/\(type.apiPath)?api_key=\(apiKey)&page=\(page)"
+            urlString = "\(ApiConstant.baseURL)/discover/\(type.apiPath)?api_key=\(apiKey)&page=\(page)"
             if let monetizationType = type.watchMonetizationType {
                 urlString += "&with_watch_monetization_types=\(monetizationType)"
             }
             
         case .onTV:
-            urlString = "https://api.themoviedb.org/3/tv/popular?api_key=\(apiKey)&page=\(page)"
+            urlString = "\(ApiConstant.baseURL)/tv/popular?api_key=\(apiKey)&page=\(page)"
             
         case .inTheaters:
-            urlString = "https://api.themoviedb.org/3/movie/now_playing?api_key=\(apiKey)&page=\(page)"
+            urlString = "\(ApiConstant.baseURL)/movie/now_playing?api_key=\(apiKey)&page=\(page)"
         }
         
         guard let url = URL(string: urlString) else {
@@ -98,9 +102,9 @@ class TheMovieDBConnector {
         
         switch type {
         case .movies:
-            urlString = "https://api.themoviedb.org/3/discover/movie?with_watch_monetization_types=free|ads&watch_region=US&api_key=\(apiKey)"
+            urlString = "\(ApiConstant.baseURL)/discover/movie?with_watch_monetization_types=free|ads&watch_region=US&api_key=\(apiKey)"
         case .tvShows:
-            urlString = "https://api.themoviedb.org/3/discover/tv?with_watch_monetization_types=free|ads&watch_region=US&api_key=\(apiKey)"
+            urlString = "\(ApiConstant.baseURL)/discover/tv?with_watch_monetization_types=free|ads&watch_region=US&api_key=\(apiKey)"
             
         }
         guard let url = URL(string: urlString) else {
@@ -114,7 +118,7 @@ class TheMovieDBConnector {
     }
     
     func fetchTrending(apiKey: String, timeWindow: TrendingType) async throws -> PopularListResponse {
-        let urlString = "https://api.themoviedb.org/3/trending/all/\(timeWindow.apiPath)?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/trending/all/\(timeWindow.apiPath)?api_key=\(apiKey)"
         
         guard let url = URL(string: urlString) else {
             throw URLError(.badURL)
@@ -126,7 +130,7 @@ class TheMovieDBConnector {
     }
     
     func fetchVideoDetails(apiKey: String, id: Int, mediaType: String) async throws -> VideoDetailResponse {
-        let urlString = "https://api.themoviedb.org/3/\(mediaType)/\(id)/videos?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/\(mediaType)/\(id)/videos?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else {
             throw URLError(.badURL)
         }
@@ -141,7 +145,7 @@ class TheMovieDBConnector {
     }
     
     func fetchImages(apiKey: String, id: Int, mediaType: String) async throws -> ImagesResponse {
-        let urlString = "https://api.themoviedb.org/3/\(mediaType)/\(id)/images?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/\(mediaType)/\(id)/images?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -150,7 +154,7 @@ class TheMovieDBConnector {
     }
     
     func fetchMovieEpisodDetail(apiKey: String, id: Int) async throws -> MovieEpisodDetailResponse {
-        let urlString = "https://api.themoviedb.org/3/movie/\(id)?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/movie/\(id)?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -159,7 +163,7 @@ class TheMovieDBConnector {
     }
     
     func fetchTVEpisodDetail(apiKey: String, id: Int) async throws -> TVEpisodDetailResponse {
-        let urlString = "https://api.themoviedb.org/3/tv/\(id)?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/tv/\(id)?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -168,7 +172,7 @@ class TheMovieDBConnector {
     }
     
     func fetchTVContentRatings(apiKey: String, id: Int) async throws -> ContentRatingsResponse {
-        let urlString = "https://api.themoviedb.org/3/tv/\(id)/content_ratings?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/tv/\(id)/content_ratings?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -177,7 +181,7 @@ class TheMovieDBConnector {
     }
     
     func fetchMovieReleaseDates(apiKey: String, id: Int) async throws -> ReleaseDatesResponse {
-        let urlString = "https://api.themoviedb.org/3/movie/\(id)/release_dates?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/movie/\(id)/release_dates?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -186,7 +190,7 @@ class TheMovieDBConnector {
     }
     
     func fetchCredits(apiKey: String, id: Int, mediaType: String) async throws -> CreditsResponse {
-        let urlString = "https://api.themoviedb.org/3/\(mediaType)/\(id)/credits?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/\(mediaType)/\(id)/credits?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -195,7 +199,7 @@ class TheMovieDBConnector {
     }
     
     func fetchReviews(apiKey: String, id: Int, mediaType: String) async throws -> ReviewResponse {
-        let urlString = "https://api.themoviedb.org/3/\(mediaType)/\(id)/reviews?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/\(mediaType)/\(id)/reviews?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -204,7 +208,7 @@ class TheMovieDBConnector {
     }
     
     func fetchRecommendations(apiKey: String, id: Int, mediaType: String) async throws -> PopularListResponse {
-        let urlString = "https://api.themoviedb.org/3/\(mediaType)/\(id)/recommendations?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/\(mediaType)/\(id)/recommendations?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -213,7 +217,7 @@ class TheMovieDBConnector {
     }
     
     func fetchPersonDetails(apiKey: String, id: Int) async throws -> PersonResponse {
-        let urlString = "https://api.themoviedb.org/3/person/\(id)?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/person/\(id)?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -222,7 +226,7 @@ class TheMovieDBConnector {
     }
     
     func fetchPersonCasts(apiKey: String, id: Int) async throws -> PersonCastResponse {
-        let urlString = "https://api.themoviedb.org/3/person/\(id)/combined_credits?api_key=\(apiKey)"
+        let urlString = "\(ApiConstant.baseURL)/person/\(id)/combined_credits?api_key=\(apiKey)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -235,7 +239,7 @@ class TheMovieDBConnector {
             throw URLError(.badURL)
         }
         
-        let urlString = "https://api.themoviedb.org/3/search/multi?api_key=\(apiKey)&query=\(encodedQuery)"
+        let urlString = "\(ApiConstant.baseURL)/search/multi?api_key=\(apiKey)&query=\(encodedQuery)"
         guard let url = URL(string: urlString) else { throw URLError(.badURL) }
         
         let (data, _) = try await URLSession.shared.data(from: url)
@@ -246,7 +250,7 @@ class TheMovieDBConnector {
 
 extension TheMovieDBConnector {
     func validateSession(apiKey: String, sessionId: String) async throws -> Bool {
-        let url = URL(string: "https://api.themoviedb.org/3/account?api_key=\(apiKey)&session_id=\(sessionId)")!
+        let url = URL(string: "\(ApiConstant.baseURL)/account?api_key=\(apiKey)&session_id=\(sessionId)")!
         
         do {
             let (data, _) = try await URLSession.shared.data(from: url)

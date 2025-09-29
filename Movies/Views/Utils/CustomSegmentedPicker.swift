@@ -12,6 +12,10 @@ extension PopularContentType: PickerItem {}
 extension FreeToWatchType: PickerItem {}
 extension TrendingType: PickerItem {}
 
+private enum PaddingConstant {
+    static let textVerticalPadding: CGFloat = 12
+}
+
 struct CustomSegmentedPicker<T: PickerItem>: View {
     @Binding var selectedType: T
     let types: [T]
@@ -30,7 +34,7 @@ struct CustomSegmentedPicker<T: PickerItem>: View {
                         )
                         .foregroundColor(.black)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
+                        .padding(.vertical, PaddingConstant.textVerticalPadding)
                         .cornerRadius(25)
                         .background(
                             backgroundForType(type)

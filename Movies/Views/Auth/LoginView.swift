@@ -18,6 +18,8 @@ struct LoginView: View {
         static let verticalMediumPadding: CGFloat = 12
         static let loginButtonTopPadding: CGFloat = 24
         static let horizontalSpacing: CGFloat = 16
+        static let verticalStackPaddingTop: CGFloat = 150
+        static let verticalStackPaddingBottom: CGFloat = 70
     }
     
     var body: some View {
@@ -39,8 +41,8 @@ struct LoginView: View {
                 }
             }
             .padding(.horizontal, PaddingConstant.horizontalSpacing)
-            .padding(.top, 150)
-            .padding(.bottom, 70)
+            .padding(.top, PaddingConstant.verticalStackPaddingTop)
+            .padding(.bottom, PaddingConstant.verticalStackPaddingBottom)
             
             errorView
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
@@ -99,7 +101,6 @@ struct LoginView: View {
         .disabled(authManager.isLoading)
     }
     
-    @ViewBuilder
     private var loginAsGuestButton: some View {
         Button(action: {
             Task {
@@ -184,27 +185,6 @@ struct LoginView: View {
                 .customTextFieldStyle()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-//TODO: private structs
-
-private struct CustomTextFieldModifier: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .autocorrectionDisabled()
-            .textInputAutocapitalization(.never)
-            .font(.custom("OpenSans-Regular", size: 20))
-            .foregroundStyle(.black)
-            .frame(height: 52)
-            .padding(.horizontal, 12)
-            .background(.lightGray)
-            .cornerRadius(5)
-            .overlay(
-                RoundedRectangle(cornerRadius: 5)
-                    .stroke(Color.white, lineWidth: 1)
-            )
-            .textFieldStyle(PlainTextFieldStyle())
     }
 }
 

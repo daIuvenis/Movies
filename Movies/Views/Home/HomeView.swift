@@ -7,6 +7,14 @@
 
 import SwiftUI
 
+private enum PaddingConstant {
+    static let defaultVerticalSpacing: CGFloat = 16
+    static let verticalSpacing: CGFloat = 24
+    static let verticalStackViewSpacingTop: CGFloat = 115
+    static let verticalStackViewSpacingBottom: CGFloat = 90
+    static let lazyHSpacing: CGFloat = 12
+}
+
 struct HomeView: View {
     @EnvironmentObject private var authManager: AuthenticationManager
     
@@ -18,14 +26,14 @@ struct HomeView: View {
             backgroundGradient
             ScrollView(.vertical, showsIndicators: false) {
                 
-                VStack(spacing: 24) {
+                VStack(spacing: PaddingConstant.verticalSpacing) {
                     whatIsPopularSection
                     freeToWatchSection
                     trailersSection
                     trendingSection
                 }
-                .padding(.top, 115)
-                .padding(.bottom, 90)
+                .padding(.top, PaddingConstant.verticalStackViewSpacingTop)
+                .padding(.bottom, PaddingConstant.verticalStackViewSpacingBottom)
             }
         }
         .ignoresSafeArea()
@@ -147,12 +155,12 @@ private struct HorizontalSectionView<Content: View, Destination: View>: View {
     @ViewBuilder let content: Content
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: PaddingConstant.defaultVerticalSpacing) {
             SectionHeader(title: title, destination: seeAllDestination)
             content
             
             ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(alignment: .top, spacing: 12) {
+                LazyHStack(alignment: .top, spacing: PaddingConstant.lazyHSpacing) {
                     ForEach(items, id: \.id) { item in
                         NavigationLink(destination: DetailView(item: item)) {
                             ListItemView(item: item)

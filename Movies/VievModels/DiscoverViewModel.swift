@@ -36,21 +36,21 @@ class DiscoverViewModel: ObservableObject {
                 
             case .popular(let type):
                 response = try await connector.fetchPopularByType(
-                    apiKey: Constant.API.apiKey,
+                    apiKey: CredentialConstant.apiKey,
                     page: currentPage,
                     type: type
                 )
                 
             case .freeToWatch(let type):
                 response = try await connector.fetchFreeToWatchMoviesByType(
-                    apiKey: Constant.API.apiKey,
+                    apiKey: CredentialConstant.apiKey,
                     page: currentPage,
                     type: type
                 )
                 
             case .trending(let type):
                 response = try await connector.fetchTrending(
-                    apiKey: Constant.API.apiKey,
+                    apiKey: CredentialConstant.apiKey,
                     timeWindow: type
                 )
             }

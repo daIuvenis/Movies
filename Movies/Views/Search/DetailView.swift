@@ -7,6 +7,14 @@
 
 import SwiftUI
 
+private enum PaddingConstant {
+    static let defaultVerticalSpacing: CGFloat = 16
+    static let minVerticalSpacing: CGFloat = 4
+    static let lazyHStackSpacing: CGFloat = 15
+    static let defaultHorizontalSpacing: CGFloat = 16
+    static let minHorizontalSpacing: CGFloat = 8
+}
+
 struct DetailView: View {
     let item: ListItem
     
@@ -26,10 +34,10 @@ struct DetailView: View {
                     trailerSection
                 }
                 categoriesSection
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, PaddingConstant.defaultHorizontalSpacing)
                 descriptionSection
                 actionButtonsSection
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, PaddingConstant.defaultHorizontalSpacing)
                 castsSection
                 
                 if let seasons = viewModel.tvEpisodDetail?.seasons, !seasons.isEmpty {
@@ -86,7 +94,7 @@ struct DetailView: View {
                 .font(.custom("OpenSans-Regular", size: 14))
                 .foregroundStyle(.graniteGray)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, PaddingConstant.defaultHorizontalSpacing)
     }
     
     @ViewBuilder
@@ -136,12 +144,12 @@ struct DetailView: View {
     private var categoriesSection: some View {
         if let categories = viewModel.categories, !categories.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                HStack(spacing: PaddingConstant.minHorizontalSpacing) {
                     ForEach(categories, id: \.self) { categoryName in
                         Text(categoryName)
                             .font(.custom("OpenSans-Regular", size: 14))
                             .foregroundStyle(.marengo)
-                            .padding(.horizontal, 8)
+                            .padding(.horizontal, PaddingConstant.minHorizontalSpacing)
                             .padding(.vertical, 7)
                             .overlay(
                                 RoundedRectangle(cornerRadius: 5)
@@ -181,7 +189,7 @@ struct DetailView: View {
         SectionTitle(title: "Series Cast")
         
         ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(alignment: .top, spacing: 15) {
+            LazyHStack(alignment: .top, spacing: PaddingConstant.lazyHStackSpacing) {
                 ForEach(viewModel.cast, id: \.id) { member in
                     ActorView(actor: member)
                 }
@@ -200,7 +208,7 @@ struct DetailView: View {
                     SeasonView(season: season, imageURL: viewModel.tvEpisodDetail?.posterURL)
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, PaddingConstant.defaultHorizontalSpacing)
         }
     }
     
@@ -253,7 +261,7 @@ struct DetailView: View {
                     backdropCount: viewModel.backdrops.count
                 )
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, PaddingConstant.defaultHorizontalSpacing)
             
             switch viewModel.selectedMediaTab {
             case .popular:
@@ -297,7 +305,7 @@ struct DetailView: View {
         Text("Recomendations")
             .font(.custom("OpenSans-SemiBold", size: 18))
             .foregroundStyle(.prussianBlue)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, PaddingConstant.defaultHorizontalSpacing)
         
         ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(alignment: .top, spacing: 12) {
@@ -318,7 +326,7 @@ private struct ActorView: View {
     
     var body: some View {
         NavigationLink(destination: PersonView(id: actor.id)) {
-            VStack(spacing: 4) {
+            VStack(spacing: PaddingConstant.minVerticalSpacing) {
                 AsyncImage(url: actor.profileURL) { image in
                     image.image?
                         .resizable()
@@ -369,7 +377,7 @@ private struct SeasonView: View {
                         .font(.custom("OpenSans-Regular", size: 14))
                         .foregroundStyle(.marengo)
                 }
-                .padding(.leading, 16)
+                .padding(.leading, PaddingConstant.defaultHorizontalSpacing)
                 
                 Spacer()
             }
@@ -393,7 +401,7 @@ private struct UnderlinedTabView: View {
                         selectedTab = tab
                     }
                 }) {
-                    VStack(spacing: 8) {
+                    VStack(spacing: PaddingConstant.minHorizontalSpacing) {
                         let count = (tab == .reviews) ? reviewCount : discussionCount
                         Text("\(tab.rawValue) (\(count))")
                             .font(.custom("OpenSans-Regular", size: 14))
@@ -425,7 +433,7 @@ private struct ReviewItemView: View {
     let review: Review
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: PaddingConstant.minHorizontalSpacing) {
             Text("A review by \(review.author)")
                 .font(.custom("OpenSans-Bold", size: 14))
                 .foregroundStyle(.black)

@@ -7,6 +7,10 @@
 
 import Foundation
 
+fileprivate enum AuthConstant {
+    static let errorFillAllFields = "Please fill all fields with valid data"
+}
+
 @MainActor
 class AuthenticationManager: ObservableObject {
     @Published var isLoading = false
@@ -22,17 +26,17 @@ class AuthenticationManager: ObservableObject {
     
     func login(userName: String, password: String) async {
         guard !userName.isEmpty, !password.isEmpty else {
-            errorMessage = Constant.LoginPage.errorFillAllFields
+            errorMessage = AuthConstant.errorFillAllFields
             return
         }
         isLoading = true
         errorMessage = nil
         
         do {
-            let requestToken = try await connector.getRequestToken(apiKey: Constant.API.apiKey)
+            let requestToken = try await connector.getRequestToken(apiKey: CredentialConstant.apiKey)
             
             let isValid = try await connector.isValidCredentials(
-                apiKey: Constant.API.apiKey,
+                apiKey: CredentialConstant.apiKey,
                 username: userName,
                 password: password,
                 requestToken: requestToken
@@ -45,12 +49,12 @@ class AuthenticationManager: ObservableObject {
             }
             
             let sessionId = try await connector.createSession(
-                apiKey: Constant.API.apiKey,
+                apiKey: CredentialConstant.apiKey,
                 requestToken: requestToken
             )
             
             KeychainManager.delete(key: guestKeychainKey)
-            try await saveSession(sessionId, for: keychainKey)
+            try saveSession(sessionId, for: keychainKey)
             
             isLoading = false
             isAuthenticated = true
@@ -69,7 +73,7 @@ class AuthenticationManager: ObservableObject {
         do {
             let guestSession = try await connector.createGuestSession()
             KeychainManager.delete(key: keychainKey)
-            try await saveGuestSession(guestSession.guestSessionId, expiresAt: guestSession.expiresAt)
+            try saveGuestSession(guestSession.guestSessionId, expiresAt: guestSession.expiresAt)
             
             isLoading = false
             isAuthenticated = true
@@ -80,7 +84,6 @@ class AuthenticationManager: ObservableObject {
         }
     }
     
-    @MainActor
     func checkAuthentication() {
         if KeychainManager.load(key: keychainKey) != nil {
             isAuthenticated = true
@@ -102,7 +105,6 @@ class AuthenticationManager: ObservableObject {
         }
     }
     
-    @MainActor
     func getSessionId() -> String? {
         // Спочатку перевіряємо regular сесію
         if let sessionId = KeychainManager.load(key: keychainKey) {
@@ -115,7 +117,6 @@ class AuthenticationManager: ObservableObject {
         return nil
     }
     
-    @MainActor
     func getSessionType() -> SessionType {
         if KeychainManager.load(key: keychainKey) != nil {
             return .regular
@@ -126,7 +127,6 @@ class AuthenticationManager: ObservableObject {
         }
     }
     
-    @MainActor
     func validateSession() async -> Bool {
         
         checkAuthentication()
@@ -143,7 +143,7 @@ class AuthenticationManager: ObservableObject {
             
             do {
                 let isValid = try await connector.validateSession(
-                    apiKey: Constant.API.apiKey,
+                    apiKey: CredentialConstant.apiKey,
                     sessionId: sessionId
                 )
                 
@@ -167,13 +167,11 @@ class AuthenticationManager: ObservableObject {
         return false
     }
     
-    @MainActor
     func saveSession(_ sessionId: String, for keychainKey: String) throws {
         try KeychainManager.save(key: keychainKey, data: sessionId)
         isAuthenticated = true
     }
     
-    @MainActor
     private func saveGuestSession(_ sessionId: String, expiresAt: String) throws {
         try KeychainManager.save(key: guestKeychainKey, data: sessionId)
         
@@ -182,7 +180,6 @@ class AuthenticationManager: ObservableObject {
         isAuthenticated = true
     }
     
-    @MainActor
     private func isGuestSessionValid(expiryDateString: String) -> Bool {
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss ZZZ"
@@ -196,7 +193,6 @@ class AuthenticationManager: ObservableObject {
         return Date() < expiryDate
     }
     
-    @MainActor
     func getGuestSessionExpiryDate() -> Date? {
         guard let expiryDateString = UserDefaults.standard.string(forKey: guestExpiryKey) else {
             return nil
@@ -206,7 +202,6 @@ class AuthenticationManager: ObservableObject {
         return dateFormatter.date(from: expiryDateString)
     }
     
-    @MainActor
     func logout() {
         KeychainManager.delete(key: keychainKey)
         KeychainManager.delete(key: guestKeychainKey)

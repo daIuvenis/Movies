@@ -7,6 +7,11 @@
 
 import SwiftUI
 
+private enum PaddingConstant {
+    static let imagePaddingTop: CGFloat = 13
+    static let textPaddingBottom: CGFloat = 11
+}
+
 struct ActionButton: View {
     let iconName: String
     let title: String
@@ -17,13 +22,13 @@ struct ActionButton: View {
             VStack() {
                 Image(systemName: iconName)
                     .font(.title2)
-                    .padding(.top, 13)
+                    .padding(.top, PaddingConstant.imagePaddingTop)
                     .foregroundStyle(.prussianBlue)
                 
                 Text(title)
                     .font(.custom("OpenSans-Regular", size: 14))
                     .foregroundStyle(.prussianBlue)
-                    .padding(.bottom, 11)
+                    .padding(.bottom, PaddingConstant.textPaddingBottom)
             }
             .frame(width: 81, height: 65)
             .background(Color.white)

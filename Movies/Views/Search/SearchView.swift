@@ -7,6 +7,12 @@
 
 import SwiftUI
 
+private enum PaddingConstant {
+    static let minVerticalSpacing: CGFloat = 4
+    static let defaultHorizontalSpacing: CGFloat = 16
+    static let zeroSpacing: CGFloat = 0
+}
+
 struct SearchView: View {
     
     @StateObject private var viewModel = SearchViewModel()
@@ -14,7 +20,7 @@ struct SearchView: View {
     let initialSectionType: SectionType
     
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: PaddingConstant.zeroSpacing) {
             
             CustomSearchBar(
                 text: $viewModel.searchQuery,
@@ -79,7 +85,7 @@ private struct SearchResultRow: View {
     let item: ListItem
     
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: PaddingConstant.defaultHorizontalSpacing) {
             AsyncImage(url: item.posterURL ?? item.profileURL) { phase in
                 if let image = phase.image {
                     image
@@ -112,6 +118,6 @@ private struct SearchResultRow: View {
                 }
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, PaddingConstant.minVerticalSpacing)
     }
 }

@@ -7,6 +7,15 @@
 
 import SwiftUI
 
+private enum PaddingConstant {
+    static let defaultVerticalSpacing: CGFloat = 16
+    static let minVerticalSpacing: CGFloat = 4
+    static let defaultHorizontalSpacing: CGFloat = 16
+    static let bigHorizontalSpacing: CGFloat = 22
+    static let lazyStackViewSpacing: CGFloat = 12
+    static let zeroSpacing: CGFloat = 0
+}
+
 struct PersonView: View {
     @StateObject var viewModel: PersonViewModel
     
@@ -38,7 +47,7 @@ struct PersonView: View {
     
     @ViewBuilder
     private func personDetailSection(person: PersonResponse) -> some View {
-        HStack(alignment: .top, spacing: 16) {
+        HStack(alignment: .top, spacing: PaddingConstant.defaultHorizontalSpacing) {
             AsyncImage(url: person.profileURL) { phase in
                 if let image = phase.image {
                     image
@@ -53,7 +62,7 @@ struct PersonView: View {
                 }
             }
             
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: PaddingConstant.minVerticalSpacing) {
                 Text(person.name)
                     .font(.custom("OpenSans-SemiBold", size: 18))
                     .foregroundStyle(.prussianBlue)
@@ -70,20 +79,20 @@ struct PersonView: View {
                 
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 16)
+        .padding(.horizontal, PaddingConstant.defaultHorizontalSpacing)
+        .padding(.top, PaddingConstant.defaultVerticalSpacing)
         .frame(maxWidth: .infinity)
     }
     
     @ViewBuilder
     private var knownForSection: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: PaddingConstant.defaultVerticalSpacing) {
             Text("Known For")
                 .font(.custom("OpenSans-SemiBold", size: 18))
                 .foregroundStyle(.prussianBlue)
             
                     ScrollView(.horizontal, showsIndicators: false) {
-                        LazyHStack(alignment: .top, spacing: 12) {
+                        LazyHStack(alignment: .top, spacing: PaddingConstant.lazyStackViewSpacing) {
                             ForEach(viewModel.knownForItems, id: \.id) { item in
                                 NavigationLink(destination: DetailView(item: item)) {
                                     ListItemView(item: item)
@@ -92,7 +101,7 @@ struct PersonView: View {
                         }
                     }
         }
-        .padding(.leading, 16)
+        .padding(.leading, PaddingConstant.defaultVerticalSpacing)
         .frame(maxWidth: .infinity)
     }
     
@@ -103,13 +112,13 @@ struct PersonView: View {
                 .font(.custom("OpenSans-SemiBold", size: 18))
                 .foregroundStyle(.prussianBlue)
             
-            LazyVStack(alignment: .leading, spacing: 12) {
+            LazyVStack(alignment: .leading, spacing: PaddingConstant.lazyStackViewSpacing) {
                 ForEach(viewModel.actingItems) { item in
                     ActingRowView(item: item)
                 }
             }
         }
-        .padding(.leading, 16)
+        .padding(.leading, PaddingConstant.defaultVerticalSpacing)
         
     }
 }
@@ -119,7 +128,7 @@ private struct ActingRowView: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            HStack(spacing: 22) {
+            HStack(spacing: PaddingConstant.bigHorizontalSpacing) {
                 imageSection
                 
                 VStack {
@@ -146,7 +155,7 @@ private struct ActingRowView: View {
                 Rectangle().fill(Color.gray.opacity(0.3))
             }
         }
-        .padding(.leading, 16)
+        .padding(.leading, PaddingConstant.defaultVerticalSpacing)
         .frame(width: 32, height: 48)
     }
     
@@ -154,7 +163,7 @@ private struct ActingRowView: View {
     private var titleAndYearSection: some View {
         NavigationLink(destination: DetailView(item: item)) {
             VStack(alignment: .leading) {
-                HStack(spacing: 0) {
+                HStack(spacing: PaddingConstant.zeroSpacing) {
                     Text(item.displayName)
                         .font(.custom("OpenSans-SemiBold", size: 14))
                         .foregroundColor(.prussianBlue)
@@ -171,7 +180,7 @@ private struct ActingRowView: View {
     
     @ViewBuilder
     private var roleSection: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: PaddingConstant.zeroSpacing) {
             Text("as ")
                 .font(.custom("OpenSans-Regular", size: 14))
                 .foregroundStyle(.graniteGray)

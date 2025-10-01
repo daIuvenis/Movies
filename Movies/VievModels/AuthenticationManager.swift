@@ -1,0 +1,217 @@
+//
+//  AuthenticationManager.swift
+//  Movies
+//
+//  Created by Anna Baidakova on 14/09/2025.
+//
+
+import Foundation
+
+fileprivate enum AuthConstant {
+    static let errorFillAllFields = "Please fill all fields with valid data"
+}
+
+@MainActor
+class AuthenticationManager: ObservableObject {
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+    @Published var isAuthenticated = false
+    
+    private let keychainKey = "tmdb_session_id"
+    private let guestKeychainKey = "tmdb_guest_session_id"
+    private let guestExpiryKey = "tmdb_guest_expiry_date"
+    private let connector = TheMovieDBConnector()
+    
+    init() { }
+    
+    func login(userName: String, password: String) async {
+        guard !userName.isEmpty, !password.isEmpty else {
+            errorMessage = AuthConstant.errorFillAllFields
+            return
+        }
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            let requestToken = try await connector.getRequestToken(apiKey: CredentialConstant.apiKey)
+            
+            let isValid = try await connector.isValidCredentials(
+                apiKey: CredentialConstant.apiKey,
+                username: userName,
+                password: password,
+                requestToken: requestToken
+            )
+            
+            guard isValid else {
+                throw NSError(domain: "AuthError", code: 401, userInfo: [
+                    NSLocalizedDescriptionKey: "Invalid credentials"
+                ])
+            }
+            
+            let sessionId = try await connector.createSession(
+                apiKey: CredentialConstant.apiKey,
+                requestToken: requestToken
+            )
+            
+            KeychainManager.delete(key: guestKeychainKey)
+            try saveSession(sessionId, for: keychainKey)
+            
+            isLoading = false
+            isAuthenticated = true
+            errorMessage = nil
+            
+        } catch {
+            errorMessage = error.localizedDescription
+            isLoading = false
+        }
+    }
+    
+    func loginAsGuest() async {
+        isLoading = true
+        errorMessage = nil
+        
+        do {
+            let guestSession = try await connector.createGuestSession()
+            KeychainManager.delete(key: keychainKey)
+            try saveGuestSession(guestSession.guestSessionId, expiresAt: guestSession.expiresAt)
+            
+            isLoading = false
+            isAuthenticated = true
+            errorMessage = nil
+        } catch {
+            errorMessage = error.localizedDescription
+            isLoading = false
+        }
+    }
+    
+    func checkAuthentication() {
+        if KeychainManager.load(key: keychainKey) != nil {
+            isAuthenticated = true
+            return
+        }
+        
+        if let guestSessionId = KeychainManager.load(key: guestKeychainKey),
+           let expiryDateString = UserDefaults.standard.string(forKey: guestExpiryKey) {
+            
+            if isGuestSessionValid(expiryDateString: expiryDateString) {
+                isAuthenticated = true
+            } else {
+                // Сесія протермінована - видаляємо
+                logout()
+                isAuthenticated = false
+            }
+        } else {
+            isAuthenticated = false
+        }
+    }
+    
+    func getSessionId() -> String? {
+        // Спочатку перевіряємо regular сесію
+        if let sessionId = KeychainManager.load(key: keychainKey) {
+            return sessionId
+        }
+        // Потім guest сесію
+        else if let guestSessionId = KeychainManager.load(key: guestKeychainKey) {
+            return guestSessionId
+        }
+        return nil
+    }
+    
+    func getSessionType() -> SessionType {
+        if KeychainManager.load(key: keychainKey) != nil {
+            return .regular
+        } else if KeychainManager.load(key: guestKeychainKey) != nil {
+            return .guest
+        } else {
+            return .none
+        }
+    }
+    
+    func validateSession() async -> Bool {
+        
+        checkAuthentication()
+          
+        guard isAuthenticated else {
+            return false
+        }
+        
+        if KeychainManager.load(key: keychainKey) != nil {
+            guard let sessionId = KeychainManager.load(key: keychainKey) else {
+                logout()
+                return false
+            }
+            
+            do {
+                let isValid = try await connector.validateSession(
+                    apiKey: CredentialConstant.apiKey,
+                    sessionId: sessionId
+                )
+                
+                if !isValid {
+                    logout()
+                }
+                return isValid
+            } catch {
+                logout()
+                return false
+            }
+        }
+        else if let expiryDateString = UserDefaults.standard.string(forKey: guestExpiryKey) {
+            let isValid = isGuestSessionValid(expiryDateString: expiryDateString)
+            if !isValid {
+                logout()
+            }
+            return isValid
+        }
+        
+        return false
+    }
+    
+    func saveSession(_ sessionId: String, for keychainKey: String) throws {
+        try KeychainManager.save(key: keychainKey, data: sessionId)
+        isAuthenticated = true
+    }
+    
+    private func saveGuestSession(_ sessionId: String, expiresAt: String) throws {
+        try KeychainManager.save(key: guestKeychainKey, data: sessionId)
+        
+        UserDefaults.standard.set(expiresAt, forKey: guestExpiryKey)
+        
+        isAuthenticated = true
+    }
+    
+    private func isGuestSessionValid(expiryDateString: String) -> Bool {
+        let dateFormatter = DateFormatter()
+        dateFormatter.dateFormat = "yyyy-MM-dd HH:mm:ss ZZZ"
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
+        
+        guard let expiryDate = dateFormatter.date(from: expiryDateString) else {
+            print("Error: Failed to parse the date string: \(expiryDateString)")
+            return false
+        }
+        
+        return Date() < expiryDate
+    }
+    
+    func getGuestSessionExpiryDate() -> Date? {
+        guard let expiryDateString = UserDefaults.standard.string(forKey: guestExpiryKey) else {
+            return nil
+        }
+        
+        let dateFormatter = ISO8601DateFormatter()
+        return dateFormatter.date(from: expiryDateString)
+    }
+    
+    func logout() {
+        KeychainManager.delete(key: keychainKey)
+        KeychainManager.delete(key: guestKeychainKey)
+        UserDefaults.standard.removeObject(forKey: guestExpiryKey)
+        isAuthenticated = false
+    }
+}
+
+enum SessionType {
+    case regular
+    case guest
+    case none
+}

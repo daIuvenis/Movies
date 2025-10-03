@@ -96,6 +96,7 @@ struct HomeView: View {
                 types: PopularContentType.allCases
             )
         }
+        .accessibilityIdentifier(HomeViewIds.popularList)
     }
     
     private var freeToWatchSection: some View {
@@ -161,10 +162,11 @@ private struct HorizontalSectionView<Content: View, Destination: View>: View {
             
             ScrollView(.horizontal, showsIndicators: false) {
                 LazyHStack(alignment: .top, spacing: PaddingConstant.lazyHSpacing) {
-                    ForEach(items, id: \.id) { item in
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                         NavigationLink(destination: DetailView(item: item)) {
-                            ListItemView(item: item)
+                            ListItemView(item: item, index: index)
                         }
+                        .accessibilityIdentifier("\(HomeViewIds.movie)_\(index)")
                     }
                 }
                 .padding(.horizontal)

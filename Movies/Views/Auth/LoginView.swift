@@ -46,6 +46,7 @@ struct LoginView: View {
             
             errorView
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .accessibilityIdentifier(LoginViewIds.invalidCredentialsView)
         }
     }
     
@@ -99,6 +100,7 @@ struct LoginView: View {
         .background(.teal)
         .cornerRadius(5)
         .disabled(authManager.isLoading)
+        .accessibilityIdentifier(LoginViewIds.loginButton)
     }
     
     private var loginAsGuestButton: some View {
@@ -116,6 +118,7 @@ struct LoginView: View {
                     .foregroundStyle(.white)
             }
         }
+        .accessibilityIdentifier(LoginViewIds.remindLaterButton)
     }
     
     @ViewBuilder
@@ -144,6 +147,7 @@ struct LoginView: View {
                 .padding(.vertical, 10)
                 .background(.teal)
                 .cornerRadius(8)
+                .accessibilityIdentifier(LoginViewIds.closeInvalidCredentialsViewButton)
             }
             .padding(24)
             .background(.prussianBlue)
@@ -152,6 +156,8 @@ struct LoginView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black.opacity(0.5))
             .edgesIgnoringSafeArea(.all)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(LoginViewIds.invalidCredentialsView)
         }
     }
     
@@ -171,6 +177,7 @@ struct LoginView: View {
             
             TextField("", text: text)
                 .customTextFieldStyle()
+                .accessibilityIdentifier(LoginViewIds.usernameTextField)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -183,6 +190,7 @@ struct LoginView: View {
             
             SecureField("", text: text)
                 .customTextFieldStyle()
+                .accessibilityIdentifier(LoginViewIds.passwordTextField)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

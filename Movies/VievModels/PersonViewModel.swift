@@ -51,8 +51,8 @@ final class PersonViewModel: ObservableObject {
             return
         }
         
-        let movies = response.cast.filter { $0.mediaType == "movie" }
-        let tvShows = response.cast.filter { $0.mediaType == "tv" }
+        let movies = response.cast.filter { $0.mediaType == MediaType.movie }
+        let tvShows = response.cast.filter { $0.mediaType == MediaType.tv }
         
         let sortedMovies = movies.sorted {
             ($0.displayDate) > ($1.displayDate)

@@ -43,10 +43,12 @@ struct SearchView: View {
                         Section(header: Text("Movies")
                             .font(.custom("OpenSans-SemiBold", size: 14))
                             .foregroundStyle(.prussianBlue)) {
-                                ForEach(viewModel.movies) { item in
+                                ForEach(Array(viewModel.movies.enumerated()), id: \.element.id) { index, item in
                                     NavigationLink(destination: DetailView(item: item)) {
                                         SearchResultRow(item: item)
                                     }
+                                    .accessibilityIdentifier("\(Accessibility.SearchViewIds.movie)_\(index)")
+                                    
                                 }
                             }
                     }
@@ -55,10 +57,11 @@ struct SearchView: View {
                         Section(header: Text("TV Shows")
                             .font(.custom("OpenSans-SemiBold", size: 14))
                             .foregroundStyle(.prussianBlue)) {
-                                ForEach(viewModel.tvShows) { item in
+                                ForEach(Array(viewModel.tvShows.enumerated()), id: \.element.id) { index, item in
                                     NavigationLink(destination: DetailView(item: item)) {
                                         SearchResultRow(item: item)
                                     }
+                                    .accessibilityIdentifier("\(Accessibility.SearchViewIds.tvShow)_\(index)")
                                 }
                             }
                     }
@@ -67,10 +70,11 @@ struct SearchView: View {
                         Section(header: Text("People")
                             .font(.custom("OpenSans-SemiBold", size: 14))
                             .foregroundStyle(.prussianBlue)) {
-                                ForEach(viewModel.people) { item in
+                                ForEach(Array(viewModel.people.enumerated()), id: \.element.id) { index, item in
                                     NavigationLink(destination: PersonView(id: item.id)) {
                                         SearchResultRow(item: item)
                                     }
+                                    .accessibilityIdentifier("\(Accessibility.SearchViewIds.people)_\(index)")
                                 }
                             }
                     }
@@ -98,7 +102,6 @@ private struct SearchResultRow: View {
                             .resizable()
                             .aspectRatio(contentMode: .fill)
                             .foregroundColor(.white)
-                        
                     }
                 }
             }
@@ -110,6 +113,7 @@ private struct SearchResultRow: View {
                     .font(.custom("OpenSans-SemiBold", size: 14))
                     .foregroundStyle(.prussianBlue)
                     .lineLimit(2)
+                    .accessibilityIdentifier(Accessibility.SearchViewIds.itemTitleLabel)
                 
                 if item.displayMediaType == "person" {
                     Text("\(item.knownForDepartment ?? "n/d") •  \(item.knownFor?.first?.displayName ?? "n/d")")

@@ -63,14 +63,12 @@ class DetailViewModel: ObservableObject {
             async let videosTask = fetchVideos()
             async let tvRecommendationsTask = fetchRecommendations()
                         
-            guard let mediaType = item.displayMediaType else {
-                throw NSError(domain: "DetailViewModel", code: 1, userInfo: [NSLocalizedDescriptionKey: "Media type is missing"])
-            }
+            let mediaType = item.inferredMediaType
             
-            if mediaType == "movie" {
+            if mediaType.rawValue == MediaType.movie.rawValue {
                 self.movieEpisodDetail = try await connector.fetchMovieEpisodDetail(apiKey: CredentialConstant.apiKey, id: item.id)
                 self.categories = movieEpisodDetail?.genres.map { $0.name }
-            } else if mediaType == "tv" {
+            } else if mediaType.rawValue == MediaType.tv.rawValue {
                 self.tvEpisodDetail = try await connector.fetchTVEpisodDetail(apiKey: CredentialConstant.apiKey, id: item.id)
                 self.categories = tvEpisodDetail?.genres.map { $0.name }
             } else {
@@ -112,33 +110,39 @@ class DetailViewModel: ObservableObject {
     }
     
     private func fetchVideos() async -> [Video]? {
-        guard let mediaType = item.displayMediaType else {
+        let mediaType = item.inferredMediaType
+        
+        guard mediaType != .unknown else {
             return nil
         }
         
-        let response = try? await connector.fetchVideoDetails(apiKey: CredentialConstant.apiKey, id: item.id, mediaType: mediaType)
+        let response = try? await connector.fetchVideoDetails(apiKey: CredentialConstant.apiKey, id: item.id, mediaType: mediaType.rawValue)
         return response?.results
     }
     
     private func fetchImages() async -> ImagesResponse? {
-        guard let mediaType = item.displayMediaType else {
+        let mediaType = item.inferredMediaType
+        
+        guard mediaType != .unknown else {
             return nil
         }
         
-        return try? await connector.fetchImages(apiKey: CredentialConstant.apiKey, id: item.id, mediaType: mediaType)
+        return try? await connector.fetchImages(apiKey: CredentialConstant.apiKey, id: item.id, mediaType: mediaType.rawValue)
     }
     
     private func fetchContentRating() async -> String? {
-        guard let mediaType = item.displayMediaType else {
+        let mediaType = item.inferredMediaType
+        
+        guard mediaType != .unknown else {
             return nil
         }
         
         do {
-            if mediaType == "tv" {
+            if mediaType.rawValue == MediaType.tv.rawValue {
                 let response = try await connector.fetchTVContentRatings(apiKey: CredentialConstant.apiKey, id: item.id)
                 return response.results.first(where: { $0.countryCode == "US" })?.rating
                 
-            } else if mediaType == "movie" {
+            } else if mediaType.rawValue == MediaType.movie.rawValue {
                 let response = try await connector.fetchMovieReleaseDates(apiKey: CredentialConstant.apiKey, id: item.id)
                 
                 if let usResult = response.results.first(where: { $0.countryCode == "US" }) {
@@ -160,14 +164,16 @@ class DetailViewModel: ObservableObject {
     }
     
     private func fetchCast() async -> [CastMember]? {
-        guard let mediaType = item.displayMediaType else {
+        let mediaType = item.inferredMediaType
+        
+        guard mediaType != .unknown else {
             return nil
         }
         
         let response = try? await connector.fetchCredits(
             apiKey: CredentialConstant.apiKey,
             id: item.id,
-            mediaType: mediaType
+            mediaType: mediaType.rawValue
         )
         
         if let cast = response?.cast {
@@ -178,26 +184,30 @@ class DetailViewModel: ObservableObject {
     }
     
     private func fetchReviews() async -> ReviewResponse? {
-        guard let mediaType = item.displayMediaType else {
+        let mediaType = item.inferredMediaType
+        
+        guard mediaType != .unknown else {
             return nil
         }
         
         return try? await connector.fetchReviews(
             apiKey: CredentialConstant.apiKey,
             id: item.id,
-            mediaType: mediaType
+            mediaType: mediaType.rawValue
         )
     }
     
     private func fetchRecommendations() async -> [ListItem]? {
-        guard let mediaType = item.displayMediaType else {
+        let mediaType = item.inferredMediaType
+        
+        guard mediaType != .unknown else {
             return nil
         }
         
         let response = try? await connector.fetchRecommendations(
             apiKey: CredentialConstant.apiKey,
             id: item.id,
-            mediaType: mediaType
+            mediaType: mediaType.rawValue
         )
         
         if let recommendations = response?.results {
@@ -212,7 +222,7 @@ class DetailViewModel: ObservableObject {
             id: 119051,
             overview: "Smart, sarcastic and a little dead inside...",
             popularity: 374.7,
-            mediaType: "tv",
+            mediaType: MediaType.tv,
             posterPath: "/36xXlhEpQqVVPuiZhfoQuaY4OlA.jpg",
             profilePath: "/36xXlhEpQqVVPuiZhfoQuaY4OlA.jpg",
             voteAverage: 8.4,
@@ -222,7 +232,7 @@ class DetailViewModel: ObservableObject {
                 id: 119051,
                 overview: "Smart, sarcastic and a little dead inside...",
                 popularity: 374.7,
-                mediaType: "tv",
+                mediaType: MediaType.tv,
                 posterPath: "/36xXlhEpQqVVPuiZhfoQuaY4OlA.jpg",
                 profilePath: "/36xXlhEpQqVVPuiZhfoQuaY4OlA.jpg",
                 voteAverage: 8.4,

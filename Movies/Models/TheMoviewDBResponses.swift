@@ -57,7 +57,7 @@ struct ListItem: Codable, Identifiable {
     let id: Int
     let overview: String?
     let popularity: Double
-    let mediaType: String?
+    let mediaType: MediaType?
     let posterPath: String?
     let profilePath: String?
     let voteAverage: Double?
@@ -106,24 +106,26 @@ struct ListItem: Codable, Identifiable {
         return String(displayDate.prefix(4))
     }
     
-    var displayMediaType: String? {
-        if let explicitType = mediaType, ["movie", "tv", "person"].contains(explicitType) {
+    var inferredMediaType: MediaType {
+        if let explicitType = mediaType, explicitType != .unknown {
             return explicitType
         }
         
-        if knownForDepartment != nil {
-            return "person"
-        }
-        
         if title != nil {
-            return "movie"
+            return .movie
         }
-        
         if name != nil {
-            return "tv"
+            return .tv
+        }
+        if knownForDepartment != nil {
+            return .person
         }
         
-        return nil
+        return .unknown
+    }
+    
+    var displayMediaType: String {
+        return inferredMediaType.rawValue
     }
     
     enum CodingKeys: String, CodingKey {
@@ -335,4 +337,16 @@ struct PersonResponse: Codable {
 
 struct PersonCastResponse: Codable {
     let cast: [ListItem]
+}
+
+enum MediaType: String, Codable, CaseIterable, Equatable {
+    case movie
+    case tv
+    case person
+    
+    case unknown
+    
+    public init(from decoder: Decoder) throws {
+        self = (try? MediaType(rawValue: decoder.singleValueContainer().decode(RawValue.self))) ?? .unknown
+    }
 }

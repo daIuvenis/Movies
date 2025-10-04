@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ListItemView: View {
     let item: ListItem
+    var index: Int = 0
     
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
@@ -33,6 +34,7 @@ struct ListItemView: View {
                 .font(.custom("OpenSans-SemiBold", size: 14))
                 .foregroundStyle(.marengo)
                 .lineLimit(2)
+                .accessibilityIdentifier("\(Accessibility.HomeViewIds.titleLabel)_\(index)")
             
         }
         .frame(width: 120)

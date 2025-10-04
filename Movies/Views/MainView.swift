@@ -20,6 +20,7 @@ struct MainView: View {
                 HomeView()
                     .navigationTitle("")
                     .navigationBarTitleDisplayMode(.inline)
+                    .accessibilityIdentifier(Accessibility.TabBarIds.homeTab)
             }
             .tabItem {
                 Label("Home", systemImage: "house.fill")
@@ -32,11 +33,13 @@ struct MainView: View {
             }
             .tabItem {
                 Label("Search", systemImage: "magnifyingglass")
+                    .accessibilityIdentifier(Accessibility.TabBarIds.searchTab)
             }
             
             NavigationView {
                 Text("Create")
             }
+            .accessibilityIdentifier(Accessibility.TabBarIds.createTab)
             .tabItem {
                 Label("Create", systemImage: "plus")
             }
@@ -47,9 +50,11 @@ struct MainView: View {
                     Button("Logout") {
                         authManager.logout()
                     }
+                    .accessibilityIdentifier(Accessibility.ProfileViewIds.logoutButton)
                     .padding()
                 }
             }
+            .accessibilityIdentifier(Accessibility.TabBarIds.profileTab)
             .tabItem {
                 Label("Profile", systemImage: "person.fill")
             }

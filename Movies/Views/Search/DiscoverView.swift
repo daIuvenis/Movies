@@ -37,6 +37,7 @@ struct DiscoverView: View {
             Text(viewModel.sectionType.title)
                 .font(.custom("OpenSans-SemiBold", size: 18))
                 .foregroundStyle(.prussianBlue)
+                .accessibilityIdentifier(Accessibility.SearchViewIds.discoverTitle)
             
             ForEach(viewModel.items) { item in
                 NavigationLink(destination: DetailView(item: item)) {

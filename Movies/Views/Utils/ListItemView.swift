@@ -34,7 +34,7 @@ struct ListItemView: View {
                 .font(.custom("OpenSans-SemiBold", size: 14))
                 .foregroundStyle(.marengo)
                 .lineLimit(2)
-                .accessibilityIdentifier("\(HomeViewIds.titleLabel)_\(index)")
+                .accessibilityIdentifier("\(Accessibility.HomeViewIds.titleLabel)_\(index)")
             
         }
         .frame(width: 120)

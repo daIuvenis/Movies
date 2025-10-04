@@ -9,33 +9,51 @@ import XCTest
 @testable import Movies
 
 final class CoreModelsTests: XCTestCase {
-
-    func testListItemDisplayNamePrefersTitleThenName() {
-        let movie = ListItem(
-            id: 1, overview: nil, popularity: 0, mediaType: "movie",
-            posterPath: nil, profilePath: nil, voteAverage: 8.0, knownForDepartment: nil,
-            voteCount: nil, knownFor: nil, title: "Dune", releaseDate: "2021-10-22",
-            name: nil, firstAirDate: nil, character: nil
+    
+    private let movieRaw = MediaType.movie.rawValue
+    private let personRaw = MediaType.person.rawValue
+    private let tvRaw = MediaType.tv.rawValue
+    
+    func testListItemDisplayName() {
+        let itemWithTitleAndName = makeItem(title: "Movie Title", name: "Movie Name")
+        XCTAssertEqual(
+            itemWithTitleAndName.displayName,
+            "Movie Title",
+            "DisplayName should prefer 'title' when both 'title' and 'name' are present."
         )
-        XCTAssertEqual(movie.displayName, "Dune")
-
-        let tv = ListItem(
-            id: 2, overview: nil, popularity: 0, mediaType: "tv",
-            posterPath: nil, profilePath: nil, voteAverage: 8.0, knownForDepartment: nil,
-            voteCount: nil, knownFor: nil, title: nil, releaseDate: nil,
-            name: "Wednesday", firstAirDate: "2022-11-23", character: nil
+        
+        let itemWithTitleOnly = makeItem(title: "Only Title", name: nil)
+        XCTAssertEqual(
+            itemWithTitleOnly.displayName,
+            "Only Title",
+            "DisplayName should be 'title' when 'name' is nil."
         )
-        XCTAssertEqual(tv.displayName, "Wednesday")
+        
+        let itemWithNameOnly = makeItem(title: nil, name: "Only Name")
+        XCTAssertEqual(
+            itemWithNameOnly.displayName,
+            "Only Name",
+            "DisplayName should be 'name' when 'title' is nil."
+        )
+        
+        let itemWithoutTitleOrName = makeItem(title: nil, name: nil)
+        XCTAssertEqual(
+            itemWithoutTitleOrName.displayName,
+            "N/A",
+            "DisplayName should be 'Unknown' when both 'title' and 'name' are nil."
+        )
     }
 
     func testListItemDisplayMediaTypeInference() {
-        XCTAssertEqual(makeItem(mediaType: "movie").displayMediaType, "movie")
-        XCTAssertEqual(makeItem(mediaType: "tv").displayMediaType, "tv")
-        XCTAssertEqual(makeItem(mediaType: "person").displayMediaType, "person")
+        XCTAssertEqual(makeItem(mediaType: .movie).displayMediaType, movieRaw)
+        XCTAssertEqual(makeItem(mediaType: .tv).displayMediaType, tvRaw)
+        XCTAssertEqual(makeItem(mediaType: .person).displayMediaType, personRaw)
+        
+        XCTAssertEqual(makeItem(mediaType: nil, knownForDepartment: "Acting", title: nil).displayMediaType, personRaw)
 
-        XCTAssertEqual(makeItem(mediaType: nil, knownForDepartment: "Acting").displayMediaType, "person")
-
-        XCTAssertEqual(makeItem(mediaType: nil, title: "Blade Runner").displayMediaType, "movie")
+        XCTAssertEqual(makeItem(mediaType: nil, title: "Blade Runner").displayMediaType, movieRaw)
+        
+        XCTAssertEqual(makeItem(mediaType: nil, title: nil, name: "The Bear").displayMediaType, tvRaw)
     }
 
     func testListItemYearTextAndDisplayDate() {
@@ -78,7 +96,7 @@ final class CoreModelsTests: XCTestCase {
         id: Int = 1,
         overview: String? = nil,
         popularity: Double = 0,
-        mediaType: String? = nil,
+        mediaType: MediaType? = nil,
         posterPath: String? = nil,
         profilePath: String? = nil,
         voteAverage: Double? = nil,

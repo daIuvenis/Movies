@@ -13,13 +13,13 @@ class HomePage: BasePage {
     }
     
     var popularList: XCUIElement {
-        app.scrollViews[HomeViewIds.popularList]
+        app.scrollViews[Accessibility.HomeViewIds.popularList]
     }
     var firstPopularMovie: XCUIElement {
-        popularList.buttons["\(HomeViewIds.movie)_0"]
+        popularList.buttons["\(Accessibility.HomeViewIds.movie)_0"]
     }
     var firstPopularMovieTitle: XCUIElement {
-        firstPopularMovie.staticTexts["\(HomeViewIds.titleLabel)_0"]
+        firstPopularMovie.staticTexts["\(Accessibility.HomeViewIds.titleLabel)_0"]
     }
     
     @discardableResult

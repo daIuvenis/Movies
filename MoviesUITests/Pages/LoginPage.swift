@@ -19,22 +19,22 @@ class LoginPage: BasePage {
     }
     
     var usernameTextField: XCUIElement {
-        app.textFields[LoginViewIds.usernameTextField]
+        app.textFields[Accessibility.LoginViewIds.usernameTextField]
     }
     var passwordTextField: XCUIElement {
-        app.secureTextFields[LoginViewIds.passwordTextField]
+        app.secureTextFields[Accessibility.LoginViewIds.passwordTextField]
     }
     var loginButton: XCUIElement {
-        app.buttons[LoginViewIds.loginButton]
+        app.buttons[Accessibility.LoginViewIds.loginButton]
     }
     var remindLaterButton: XCUIElement {
-        app.buttons[LoginViewIds.remindLaterButton]
+        app.buttons[Accessibility.LoginViewIds.remindLaterButton]
     }
     var invalidCredentialsView: XCUIElement {
-        app.otherElements[LoginViewIds.invalidCredentialsView]
+        app.otherElements[Accessibility.LoginViewIds.invalidCredentialsView]
     }
     var closeInvalidCredentialsViewButton: XCUIElement {
-        invalidCredentialsView.buttons[LoginViewIds.closeInvalidCredentialsViewButton]
+        invalidCredentialsView.buttons[Accessibility.LoginViewIds.closeInvalidCredentialsViewButton]
     }
     
     @discardableResult

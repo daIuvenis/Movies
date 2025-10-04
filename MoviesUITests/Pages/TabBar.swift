@@ -18,19 +18,19 @@ class TabBar: BasePage {
     }
     
     private var homeButton: XCUIElement {
-        app.tabBars.buttons[TabBarIds.homeTab]
+        app.tabBars.buttons[Accessibility.TabBarIds.homeTab]
     }
     private var searchButton: XCUIElement {
-        app.tabBars.buttons[TabBarIds.searchTab]
+        app.tabBars.buttons[Accessibility.TabBarIds.searchTab]
     }
     private var createButton: XCUIElement {
-        app.tabBars.buttons[TabBarIds.createTab]
+        app.tabBars.buttons[Accessibility.TabBarIds.createTab]
     }
     private var profileButton: XCUIElement {
         app.tabBars.buttons["Profile"]
     }
     var logoutButton: XCUIElement {
-        app.buttons[ProfileViewIds.logoutButton]
+        app.buttons[Accessibility.ProfileViewIds.logoutButton]
     }
     
     @discardableResult

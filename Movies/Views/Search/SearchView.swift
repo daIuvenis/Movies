@@ -47,7 +47,7 @@ struct SearchView: View {
                                     NavigationLink(destination: DetailView(item: item)) {
                                         SearchResultRow(item: item)
                                     }
-                                    .accessibilityIdentifier("\(SearchViewIds.movie)_\(index)")
+                                    .accessibilityIdentifier("\(Accessibility.SearchViewIds.movie)_\(index)")
                                     
                                 }
                             }
@@ -61,7 +61,7 @@ struct SearchView: View {
                                     NavigationLink(destination: DetailView(item: item)) {
                                         SearchResultRow(item: item)
                                     }
-                                    .accessibilityIdentifier("\(SearchViewIds.tvShow)_\(index)")
+                                    .accessibilityIdentifier("\(Accessibility.SearchViewIds.tvShow)_\(index)")
                                 }
                             }
                     }
@@ -74,7 +74,7 @@ struct SearchView: View {
                                     NavigationLink(destination: PersonView(id: item.id)) {
                                         SearchResultRow(item: item)
                                     }
-                                    .accessibilityIdentifier("\(SearchViewIds.people)_\(index)")
+                                    .accessibilityIdentifier("\(Accessibility.SearchViewIds.people)_\(index)")
                                 }
                             }
                     }
@@ -113,7 +113,7 @@ private struct SearchResultRow: View {
                     .font(.custom("OpenSans-SemiBold", size: 14))
                     .foregroundStyle(.prussianBlue)
                     .lineLimit(2)
-                    .accessibilityIdentifier(SearchViewIds.itemTitleLabel)
+                    .accessibilityIdentifier(Accessibility.SearchViewIds.itemTitleLabel)
                 
                 if item.displayMediaType == "person" {
                     Text("\(item.knownForDepartment ?? "n/d") •  \(item.knownFor?.first?.displayName ?? "n/d")")

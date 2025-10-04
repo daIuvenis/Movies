@@ -13,11 +13,11 @@ class DetailPage: BasePage {
     }
     
     var titleLabe: XCUIElement {
-        app.staticTexts[DetailViewIds.titleLabel]
+        app.staticTexts[Accessibility.DetailViewIds.titleLabel]
     }
     
     var backButton: XCUIElement {
-        app.navigationBars.buttons[DetailViewIds.backButton]
+        app.navigationBars.buttons[Accessibility.DetailViewIds.backButton]
     }
     
     @discardableResult

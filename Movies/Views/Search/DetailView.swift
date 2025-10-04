@@ -69,7 +69,7 @@ struct DetailView: View {
                 .font(.custom("OpenSans-Medium", size: 18))
                 .lineLimit(2)
                 .foregroundStyle(.black)
-                .accessibilityIdentifier(DetailViewIds.titleLabel)
+                .accessibilityIdentifier(Accessibility.DetailViewIds.titleLabel)
             
             Text("(\(item.yearText))")
                 .font(.custom("OpenSans-Light", size: 14))
@@ -197,7 +197,7 @@ struct DetailView: View {
             }
             .padding(.horizontal)
         }
-        .accessibilityIdentifier(DetailViewIds.seriesCastsScrollView)
+        .accessibilityIdentifier(Accessibility.DetailViewIds.seriesCastsScrollView)
     }
     
     @ViewBuilder

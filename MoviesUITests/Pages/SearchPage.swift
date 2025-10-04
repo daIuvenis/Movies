@@ -17,11 +17,11 @@ class SearchPage: BasePage {
         app.searchFields["Search"]
     }
     var discoverTitle: XCUIElement {
-        app.staticTexts[SearchViewIds.discoverTitle]
+        app.staticTexts[Accessibility.SearchViewIds.discoverTitle]
     }
-    func movieElement(at index: Int) -> XCUIElement { app.buttons["\(SearchViewIds.movie)_\(index)"] }
-    func tvShowElement(at index: Int) -> XCUIElement { app.buttons["\(SearchViewIds.tvShow)_\(index)"] }
-    func peopleElement(at index: Int) -> XCUIElement { app.buttons["\(SearchViewIds.people)_\(index)"] }
+    func movieElement(at index: Int) -> XCUIElement { app.buttons["\(Accessibility.SearchViewIds.movie)_\(index)"] }
+    func tvShowElement(at index: Int) -> XCUIElement { app.buttons["\(Accessibility.SearchViewIds.tvShow)_\(index)"] }
+    func peopleElement(at index: Int) -> XCUIElement { app.buttons["\(Accessibility.SearchViewIds.people)_\(index)"] }
     
     @discardableResult
     func verifySearchBarIsVisible() -> Self {

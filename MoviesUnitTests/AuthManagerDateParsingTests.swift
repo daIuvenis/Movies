@@ -8,39 +8,71 @@
 import XCTest
 @testable import Movies
 
+@MainActor
 final class AuthenticationManagerDateParsingTests: XCTestCase {
-
-    @MainActor
-    func testIsGuestSessionValidAcceptsUTCString() {
-        let manager = AuthenticationManager()
-        let future = "2099-12-31 23:59:59 UTC"
-        XCTAssertTrue(manager_isGuestSessionValid(manager, future))
-
-        let past = "1999-12-31 23:59:59 UTC"
-        XCTAssertFalse(manager_isGuestSessionValid(manager, past))
+    
+    func testGuestValidSetsAuthenticatedTrueAndReturnsGuestId() {
+        let keychain = MockKeychain(guestId: "guest_123")
+        let defaults = InMemoryDefaults()
+        defaults.set("2099-12-31 23:59:59 UTC", forKey: "tmdb_guest_expiry_date")
+        
+        let manager = AuthenticationManager(
+            connector: TheMovieDBConnector(),
+            keychain: keychain,
+            defaults: defaults,
+            clock: FixedClock(now: ISO8601DateFormatter().date(from: "2025-01-01T00:00:00Z")!)
+        )
+        
+        manager.checkAuthentication()
+        XCTAssertTrue(manager.isAuthenticated)
+        XCTAssertEqual(manager.getSessionId(), "guest_123")
+        XCTAssertEqual(manager.getSessionType(), .guest)
     }
-
-    @MainActor
-    func testGetGuestSessionExpiryDateCurrentlyReturnsNilForNonISO() {
-        XCTExpectFailure("`getGuestSessionExpiryDate()` використовує ISO8601DateFormatter, але `expires_at` не ISO8601.")
-        let manager = AuthenticationManager()
-        UserDefaults.standard.set("2099-12-31 23:59:59 UTC", forKey: "tmdb_guest_expiry_date")
-        XCTAssertNotNil(manager.getGuestSessionExpiryDate())
-    }
-
-    // MARK: - helpers
-    private func manager_isGuestSessionValid(_ manager: AuthenticationManager, _ str: String) -> Bool {
-        _ = Mirror(reflecting: manager)
-        guard let method = AuthenticationManager_isGuestSessionValid_bridge else {
-            return invokePrivateIsGuestSessionValid(manager, str)
-        }
-        return method(manager, str)
+    
+    func testGuestExpiredLogsOutAndIsAuthenticatedFalse() {
+        let keychain = MockKeychain(guestId: "guest_123")
+        let defaults = InMemoryDefaults()
+        defaults.set("2000-01-01 00:00:00 UTC", forKey: "tmdb_guest_expiry_date")
+        
+        let manager = AuthenticationManager(
+            keychain: keychain,
+            defaults: defaults,
+            clock: FixedClock(now: ISO8601DateFormatter().date(from: "2025-01-01T00:00:00Z")!)
+        )
+        
+        manager.checkAuthentication()
+        XCTAssertFalse(manager.isAuthenticated)
+        XCTAssertNil(manager.getSessionId())
+        XCTAssertEqual(manager.getSessionType(), .none)
     }
 }
 
-@usableFromInline
-func invokePrivateIsGuestSessionValid(_ manager: AuthenticationManager, _ s: String) -> Bool {
-    return true
+struct FixedClock: DateProviding { let now: Date }
+
+final class InMemoryDefaults: DefaultsStoring {
+    private var store: [String: Any] = [:]
+    func string(forKey: String) -> String? { store[forKey] as? String }
+    func set(_ value: Any?, forKey: String) { store[forKey] = value }
+    func removeObject(forKey: String) { store.removeValue(forKey: forKey) }
 }
 
-public let AuthenticationManager_isGuestSessionValid_bridge: ((AuthenticationManager, String) -> Bool)? = nil
+final class MockKeychain: KeychainStoring {
+    private var store: [String: String] = [:]
+
+    init(regularId: String? = nil, guestId: String? = nil) {
+        if let r = regularId { store["tmdb_session_id"] = r }
+        if let g = guestId  { store["tmdb_guest_session_id"] = g }
+    }
+
+    func save(key: String, data: String) throws {
+        store[key] = data
+    }
+
+    func load(key: String) -> String? {
+        store[key]
+    }
+
+    func delete(key: String) {
+        store.removeValue(forKey: key)
+    }
+}

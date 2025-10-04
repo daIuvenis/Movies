@@ -46,7 +46,7 @@ struct LoginView: View {
             
             errorView
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                .accessibilityIdentifier(LoginViewIds.invalidCredentialsView)
+                .accessibilityIdentifier(Accessibility.LoginViewIds.invalidCredentialsView)
         }
     }
     
@@ -100,7 +100,7 @@ struct LoginView: View {
         .background(.teal)
         .cornerRadius(5)
         .disabled(authManager.isLoading)
-        .accessibilityIdentifier(LoginViewIds.loginButton)
+        .accessibilityIdentifier(Accessibility.LoginViewIds.loginButton)
     }
     
     private var loginAsGuestButton: some View {
@@ -118,7 +118,7 @@ struct LoginView: View {
                     .foregroundStyle(.white)
             }
         }
-        .accessibilityIdentifier(LoginViewIds.remindLaterButton)
+        .accessibilityIdentifier(Accessibility.LoginViewIds.remindLaterButton)
     }
     
     @ViewBuilder
@@ -147,7 +147,7 @@ struct LoginView: View {
                 .padding(.vertical, 10)
                 .background(.teal)
                 .cornerRadius(8)
-                .accessibilityIdentifier(LoginViewIds.closeInvalidCredentialsViewButton)
+                .accessibilityIdentifier(Accessibility.LoginViewIds.closeInvalidCredentialsViewButton)
             }
             .padding(24)
             .background(.prussianBlue)
@@ -157,7 +157,7 @@ struct LoginView: View {
             .background(Color.black.opacity(0.5))
             .edgesIgnoringSafeArea(.all)
             .accessibilityElement(children: .contain)
-            .accessibilityIdentifier(LoginViewIds.invalidCredentialsView)
+            .accessibilityIdentifier(Accessibility.LoginViewIds.invalidCredentialsView)
         }
     }
     
@@ -177,7 +177,7 @@ struct LoginView: View {
             
             TextField("", text: text)
                 .customTextFieldStyle()
-                .accessibilityIdentifier(LoginViewIds.usernameTextField)
+                .accessibilityIdentifier(Accessibility.LoginViewIds.usernameTextField)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -190,7 +190,7 @@ struct LoginView: View {
             
             SecureField("", text: text)
                 .customTextFieldStyle()
-                .accessibilityIdentifier(LoginViewIds.passwordTextField)
+                .accessibilityIdentifier(Accessibility.LoginViewIds.passwordTextField)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

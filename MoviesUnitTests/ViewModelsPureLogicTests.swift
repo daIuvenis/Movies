@@ -13,7 +13,7 @@ final class ViewModelsPureLogicTests: XCTestCase {
 
     func testDetailViewModelRuntimeTextMovieAndTV() {
         let item = ListItem(
-            id: 1, overview: nil, popularity: .zero, mediaType: "movie",
+            id: 1, overview: nil, popularity: .zero, mediaType: MediaType.movie,
             posterPath: nil, profilePath: nil, voteAverage: nil, knownForDepartment: nil,
             voteCount: nil, knownFor: nil, title: "X", releaseDate: "2020-01-01",
             name: nil, firstAirDate: nil, character: nil
@@ -33,7 +33,7 @@ final class ViewModelsPureLogicTests: XCTestCase {
 
     func testDetailViewModelCategoriesMapping() {
         let item = ListItem(
-            id: 1, overview: nil, popularity: .zero, mediaType: "movie",
+            id: 1, overview: nil, popularity: .zero, mediaType: MediaType.movie,
             posterPath: nil, profilePath: nil, voteAverage: nil, knownForDepartment: nil,
             voteCount: nil, knownFor: nil, title: "X", releaseDate: "2020-01-01",
             name: nil, firstAirDate: nil, character: nil

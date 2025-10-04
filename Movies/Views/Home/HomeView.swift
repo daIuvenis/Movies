@@ -96,7 +96,7 @@ struct HomeView: View {
                 types: PopularContentType.allCases
             )
         }
-        .accessibilityIdentifier(HomeViewIds.popularList)
+        .accessibilityIdentifier(Accessibility.HomeViewIds.popularList)
     }
     
     private var freeToWatchSection: some View {
@@ -166,7 +166,7 @@ private struct HorizontalSectionView<Content: View, Destination: View>: View {
                         NavigationLink(destination: DetailView(item: item)) {
                             ListItemView(item: item, index: index)
                         }
-                        .accessibilityIdentifier("\(HomeViewIds.movie)_\(index)")
+                        .accessibilityIdentifier("\(Accessibility.HomeViewIds.movie)_\(index)")
                     }
                 }
                 .padding(.horizontal)
